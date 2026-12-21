@@ -348,8 +348,344 @@ Svih 12 testnih slučajeva uspješno je izvršeno bez izmjene originalne metode.
 Potpuna pokrivenost koda ne garantuje odsustvo svih mogućih grešaka, ali pruža značajan dokaz da su analizirani tokovi izvršavanja obuhvaćeni testovima.
 
 Implementirani testovi predstavljaju osnovu za regresijsko testiranje optimizovanih i refaktorisanih verzija metode u narednim fazama projektnog zadatka.
-## 3. Code tuning
 
-## 4. Refaktoring
+## Code tuning – optimizacija metode Login
 
-## 5. Zaključak
+### 1. Odabir metode za optimizaciju
+
+Za primjenu tehnika optimizacije koda odabrana je metoda
+`Login(LoginViewModel model)` klase `AccountController`.
+
+Metoda je odgovorna za validaciju ulaznih podataka,
+pronalaženje korisnika, provjeru statusa korisničkog naloga,
+autentikaciju i preusmjeravanje korisnika u skladu s njegovom
+ulogom.
+
+Odabrana je zbog značaja autentikacije za funkcionisanje
+sistema, prisustva više uslovnih grananja i asinhronih
+poziva prema Identity servisima.
+
+Originalna metoda Login zadržana je kao referentna
+implementacija za poređenje rezultata.
+
+### 2. Primijenjene tehnike optimizacije
+
+#### 2.1. Login1 – Caching Repeated Expressions
+
+Prva optimizacija zasniva se na pohranjivanju vrijednosti
+koje se koriste više puta u lokalne varijable.
+
+Cilj ove tehnike je smanjenje ponovljenog pristupa
+izrazima i svojstvima objekata, bez promjene funkcionalnog
+ponašanja metode.
+
+Optimizovana verzija implementirana je kao metoda Login1.
+
+Očekivani efekti:
+- smanjenje redundantnih pristupa podacima;
+- očuvanje funkcionalnosti originalne metode;
+- minimalan uticaj na kompleksnost koda.
+
+#### 2.2. Login2 – Eliminating Redundant Operations
+
+Druga optimizacija zasniva se na eliminaciji potencijalno
+redundantnih operacija prilikom autentikacije korisnika.
+
+Originalna metoda prvo pronalazi korisnika na osnovu
+email adrese, a zatim poziva PasswordSignInAsync koristeći
+string koji predstavlja korisničko ime.
+
+Optimizovana verzija, kada su ispunjeni odgovarajući
+uslovi, koristi overload metode PasswordSignInAsync
+koji prima već pronađeni objekat korisnika.
+
+Dodatne provjere omogućavaju zadržavanje originalnog
+načina autentikacije kada uslovi za korištenje objekta
+korisnika nisu ispunjeni.
+
+Cilj optimizacije je izbjegavanje potencijalno ponovljenog
+pronalaženja korisnika.
+
+Optimizovana verzija implementirana je kao metoda Login2.
+
+#### 2.3. Login3 – Fast Path Optimization
+
+Treća optimizacija zasniva se na izdvajanju jednostavnog
+scenarija izvršavanja od složenije asinhrone logike.
+
+Provjera validnosti modela izvršava se u ulaznoj metodi
+Login3, dok je preostala logika autentikacije izdvojena
+u pomoćnu asinhronu metodu Login3Async.
+
+U slučaju nevalidnog modela rezultat se vraća bez
+pokretanja asinhrone logike autentikacije.
+
+Cilj ove tehnike je smanjenje dodatnog troška izvršavanja
+u jednostavnim scenarijima i razdvajanje brzog puta
+izvršavanja od složenije obrade.
+
+### 3. Regresijsko testiranje
+
+Nakon implementacije optimizovanih verzija izvršeno je
+regresijsko testiranje radi provjere očuvanja očekivanog
+funkcionalnog ponašanja.
+
+Testovi su implementirani korištenjem MSTest frameworka
+i Moq biblioteke.
+
+Testirani su različiti scenariji validacije, autentikacije,
+statusa korisničkog naloga, korisničkih uloga i odabira
+odgovarajućeg overloada metode PasswordSignInAsync.
+
+Rezultati izvršavanja:
+
+| Metrika | Vrijednost |
+|---|---:|
+| Ukupan broj testova | 54 |
+| Uspješni testovi | 54 |
+| Neuspješni testovi | 0 |
+| Preskočeni testovi | 0 |
+| Procenat uspješnosti | 100% |
+
+Rezultati potvrđuju da optimizovane implementacije
+zadovoljavaju očekivano ponašanje u obuhvaćenim
+testnim scenarijima.
+
+![Rezultati regresijskog testiranja](docs/projekat-2/ajsa/06-codetuning-regresijski-testovi.png)
+
+### 4. Mjerenje performansi
+
+Za mjerenje performansi korišten je BenchmarkDotNet,
+verzija 0.15.8.
+
+Kreiran je poseban projekat PametniParkingSistem.Benchmarks
+u kojem su implementirana mjerenja originalne i tri
+optimizovane verzije metode.
+
+Mjerenja su izvršena u Release konfiguraciji.
+
+#### 4.1. Konfiguracija mjernog okruženja
+
+| Parametar | Vrijednost |
+|---|---|
+| Operativni sistem | Windows 11 |
+| Procesor | Intel Core i7-13620H |
+| Fizičke jezgre | 10 |
+| Logičke jezgre | 16 |
+| .NET SDK | 9.0.313 |
+| .NET Runtime | 8.0.26 |
+| BenchmarkDotNet | 0.15.8 |
+| LaunchCount | 3 |
+| WarmupCount | 5 |
+| IterationCount | 15 |
+| InvocationCount | 524288 |
+| Konfiguracija | Release |
+| MemoryDiagnoser | Omogućen |
+
+#### 4.2. Scenariji mjerenja
+
+Mjerenja su izvršena za tri scenarija:
+
+1. Neispravna lozinka.
+2. Nevalidan model.
+3. Uspješna prijava.
+
+Za svaki scenario testirane su metode Login, Login1,
+Login2 i Login3, što predstavlja ukupno 12 benchmark
+kombinacija.
+
+Originalna metoda Login korištena je kao baseline
+za poređenje performansi.
+
+#### 4.3. Rezultati mjerenja vremena izvršavanja
+
+| Scenario | Metoda | Mean (ns) | Error (ns) | StdDev (ns) |
+|---|---|---:|---:|---:|
+| Neispravna lozinka | Login | 3884.49 | 515.547 | 968.323 |
+| Neispravna lozinka | Login1 | 3356.75 | 202.753 | 380.819 |
+| Neispravna lozinka | Login2 | 3283.52 | 289.093 | 550.029 |
+| Neispravna lozinka | Login3 | 3030.51 | 56.678 | 105.057 |
+| Nevalidan model | Login | 101.72 | 1.303 | 2.414 |
+| Nevalidan model | Login1 | 106.88 | 2.193 | 4.065 |
+| Nevalidan model | Login2 | 103.89 | 1.127 | 2.145 |
+| Nevalidan model | Login3 | 98.70 | 2.413 | 4.533 |
+| Uspješna prijava | Login | 3201.33 | 477.622 | 885.303 |
+| Uspješna prijava | Login1 | 2772.12 | 44.487 | 81.347 |
+| Uspješna prijava | Login2 | 2871.02 | 49.111 | 87.296 |
+| Uspješna prijava | Login3 | 2963.99 | 61.985 | 114.894 |
+
+#### 4.4. Procentualno poređenje performansi
+
+Procentualno smanjenje vremena izvršavanja izračunato
+je prema formuli:
+
+Smanjenje (%) = (T_original - T_optimizovana)
+                / T_original * 100
+
+Pozitivna vrijednost označava smanjenje prosječnog
+vremena izvršavanja, dok negativna vrijednost označava
+povećanje vremena izvršavanja.
+
+| Scenario | Login1 | Login2 | Login3 |
+|---|---:|---:|---:|
+| Neispravna lozinka | 13.59% | 15.47% | 21.98% |
+| Nevalidan model | -5.07% | -2.13% | 2.97% |
+| Uspješna prijava | 13.41% | 10.32% | 7.41% |
+
+Kod neispravne lozinke najkraće prosječno vrijeme
+izvršavanja ostvarila je metoda Login3.
+
+Kod nevalidnog modela metoda Login3 također ostvaruje
+najkraće prosječno vrijeme, ali je razlika relativno
+mala u odnosu na varijabilnost mjerenja.
+
+Kod uspješne prijave najkraće prosječno vrijeme
+izvršavanja ostvarila je metoda Login1.
+
+#### 4.5. Rezultati mjerenja alocirane memorije
+
+| Metoda | Neispravna lozinka | Nevalidan model | Uspješna prijava |
+|---|---:|---:|---:|
+| Login | 1152 B | 360 B | 1120 B |
+| Login1 | 1152 B | 360 B | 1120 B |
+| Login2 | 1512 B | 360 B | 1480 B |
+| Login3 | 1512 B | 360 B | 1480 B |
+
+Metoda Login1 zadržava istu količinu alocirane memorije
+kao originalna metoda u svim testiranim scenarijima.
+
+Metode Login2 i Login3 alociraju dodatnih 360 bajtova
+u scenarijima neispravne lozinke i uspješne prijave.
+
+To predstavlja povećanje alocirane memorije od 31.25%
+kod neispravne lozinke i 32.14% kod uspješne prijave.
+
+Rezultati pokazuju da smanjenje vremena izvršavanja
+ne mora istovremeno podrazumijevati smanjenje
+potrošnje memorije.
+
+![BenchmarkDotNet rezultati](docs/projekat-2/ajsa/07-codetuning-benchmark-rezultati.png)
+
+### 5. Analiza metrika kvaliteta koda
+
+Za analizu kvaliteta izvornog koda korišten je
+Visual Studio Code Metrics alat.
+
+Izvršeno je poređenje originalne i optimizovanih
+verzija metode.
+
+| Metrika | Login | Login1 | Login2 | Login3 | Login3Async |
+|---|---:|---:|---:|---:|---:|
+| Maintainability Index | 50 | 50 | 48 | 82 | 49 |
+| Cyclomatic Complexity | 8 | 8 | 10 | 2 | 9 |
+| Class Coupling | 12 | 11 | 12 | 7 | 11 |
+| Lines of Source Code | 54 | 56 | 67 | 10 | 63 |
+| Lines of Executable Code | 22 | 23 | 24 | 2 | 23 |
+
+Metrika Depth of Inheritance odnosi se na klase,
+a ne na pojedinačne metode. Za AccountController
+njena vrijednost iznosi 3.
+
+#### 5.1. Analiza metode Login1
+
+Maintainability Index i ciklomatska kompleksnost
+ostali su nepromijenjeni u odnosu na originalnu metodu.
+
+Class Coupling smanjen je sa 12 na 11, dok je broj
+linija izvornog koda povećan sa 54 na 56.
+
+Ova optimizacija nije povećala ciklomatsku kompleksnost
+metode niti količinu alocirane memorije.
+
+#### 5.2. Analiza metode Login2
+
+Ciklomatska kompleksnost povećana je sa 8 na 10,
+dok je Maintainability Index smanjen sa 50 na 48.
+
+Povećanje kompleksnosti posljedica je dodatnih
+provjera potrebnih za odabir odgovarajućeg overloada
+metode PasswordSignInAsync.
+
+Broj linija izvornog koda povećan je sa 54 na 67.
+
+#### 5.3. Analiza metode Login3
+
+Ulazna metoda Login3 ima Maintainability Index 82
+i ciklomatsku kompleksnost 2.
+
+Međutim, dio logike izdvojen je u metodu Login3Async,
+čija ciklomatska kompleksnost iznosi 9, a
+Maintainability Index 49.
+
+Obje metode zajedno imaju 73 linije izvornog koda
+i 25 linija izvršnog koda.
+
+Zbog toga se smanjenje kompleksnosti ulazne metode
+ne može interpretirati kao smanjenje ukupne
+kompleksnosti kompletne implementacije.
+
+![Code Metrics rezultati](docs/projekat-2/ajsa/08-codetuning-code-metrics.png)
+
+### 6. Ograničenja mjerenja
+
+Prilikom interpretacije rezultata potrebno je uzeti
+u obzir ograničenja eksperimentalnog okruženja.
+
+Identity servisi simulirani su korištenjem Moq
+biblioteke, zbog čega mjerenja ne uključuju stvarni
+pristup bazi podataka niti stvarnu provjeru hash
+vrijednosti lozinke.
+
+Izmjerena vremena uključuju i dodatni trošak
+simuliranih objekata i pripreme testnog scenarija.
+
+Prilikom mjerenja scenarija nevalidnog modela
+BenchmarkDotNet je prijavio upozorenje MinIterationTime,
+jer je trajanje pojedinačnih iteracija bilo kraće
+od preporučenih 100 ms.
+
+Također su evidentirane varijacije vremena izvršavanja
+i izdvojene ekstremne vrijednosti (outliers).
+
+Prilikom pripreme benchmark projekta evidentirana
+su NU1608 upozorenja o neusklađenosti verzija
+zavisnih NuGet paketa. Ona nisu spriječila
+kompajliranje i izvršavanje benchmarka.
+
+Zbog navedenih ograničenja rezultati predstavljaju
+poređenje implementacija u kontrolisanom okruženju,
+a ne dokaz stvarnog ubrzanja produkcijske aplikacije.
+
+### 7. Zaključak
+
+Primjenom tri različite tehnike optimizacije izvršeno
+je poređenje performansi, alocirane memorije i
+metrika kvaliteta koda metode Login.
+
+Svih 54 regresijskih testova uspješno je izvršeno,
+čime je potvrđeno očekivano ponašanje implementacija
+u testiranim scenarijima.
+
+Metoda Login3 ostvarila je najkraće prosječno vrijeme
+izvršavanja kod neispravne lozinke i nevalidnog modela.
+
+Metoda Login1 ostvarila je najkraće prosječno vrijeme
+izvršavanja kod uspješne prijave, uz nepromijenjenu
+količinu alocirane memorije i ciklomatsku kompleksnost.
+
+Na osnovu posmatranih kriterija, Login1 predstavlja
+najpovoljniji kompromis između izmjerenih performansi,
+potrošnje memorije i održivosti izvornog koda.
+
+Ipak, konačna odluka o primjeni optimizacije u
+produkcijskom okruženju zahtijevala bi dodatna mjerenja
+sa stvarnim Identity servisima i bazom podataka.
+
+### 8. Prateći artefakti
+
+- [BenchmarkDotNet Markdown izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report-github.md)
+- [BenchmarkDotNet CSV izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.csv)
+- [BenchmarkDotNet HTML izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.html)
+- [Regresijski testovi](PametniParkingSistem.Tests.MSTest/CodeTuning_LoginTests.cs)
+- [Benchmark implementacija](PametniParkingSistem.Benchmarks/LoginBenchmarks.cs)
+- [AccountController](PametniParkingSistem/Controllers/AccountController.cs)

@@ -136,6 +136,206 @@ namespace PametniParkingSistem.Controllers
             return View(model);
         }
 
+        // Code tuning 1 - Caching repeated expressions
+        [NonAction]
+        public async Task<IActionResult> Login1(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View("Login", model);
+
+            var email = model.Email;
+
+            var korisnik = await _userManager.FindByEmailAsync(email);
+
+            if (korisnik == null)
+            {
+                ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+                return View("Login", model);
+            }
+
+            if (korisnik.StatusNaloga != StatusNaloga.Aktivan)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog nije aktivan.");
+                return View("Login", model);
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(
+                email,
+                model.Lozinka,
+                model.ZapamtiMe,
+                lockoutOnFailure: false
+            );
+
+            if (result.Succeeded)
+            {
+                return RedirectByRole(korisnik);
+            }
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
+                return View("Login", model);
+            }
+
+            if (result.IsNotAllowed)
+            {
+                ModelState.AddModelError(string.Empty, "Prijava trenutno nije dozvoljena za ovaj nalog.");
+                return View("Login", model);
+            }
+
+            if (result.RequiresTwoFactor)
+            {
+                ModelState.AddModelError(string.Empty, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
+                return View("Login", model);
+            }
+
+            ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+            return View("Login", model);
+        }
+
+        // Code tuning 2 - Eliminating redundant operations
+        [NonAction]
+        public async Task<IActionResult> Login2(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View("Login", model);
+
+            var email = model.Email;
+
+            var korisnik = await _userManager.FindByEmailAsync(email);
+
+            if (korisnik == null)
+            {
+                ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+                return View("Login", model);
+            }
+
+            if (korisnik.StatusNaloga != StatusNaloga.Aktivan)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog nije aktivan.");
+                return View("Login", model);
+            }
+
+            var normalizovanoIme = _userManager.NormalizeName(email);
+
+            var result = normalizovanoIme != null &&
+                string.Equals(
+                    korisnik.NormalizedUserName,
+                    normalizovanoIme,
+                    StringComparison.Ordinal)
+                ? await _signInManager.PasswordSignInAsync(
+                    korisnik,
+                    model.Lozinka,
+                    model.ZapamtiMe,
+                    lockoutOnFailure: false)
+                : await _signInManager.PasswordSignInAsync(
+                    email,
+                    model.Lozinka,
+                    model.ZapamtiMe,
+                    lockoutOnFailure: false);
+
+            if (result.Succeeded)
+            {
+                return RedirectByRole(korisnik);
+            }
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
+                return View("Login", model);
+            }
+
+            if (result.IsNotAllowed)
+            {
+                ModelState.AddModelError(string.Empty, "Prijava trenutno nije dozvoljena za ovaj nalog.");
+                return View("Login", model);
+            }
+
+            if (result.RequiresTwoFactor)
+            {
+                ModelState.AddModelError(string.Empty, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
+                return View("Login", model);
+            }
+
+            ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+            return View("Login", model);
+        }
+
+        // Code tuning 3 - Fast Path Optimization
+        [NonAction]
+        public Task<IActionResult> Login3(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return Task.FromResult<IActionResult>(
+                    View("Login", model));
+
+            return Login3Async(model);
+        }
+
+        private async Task<IActionResult> Login3Async(
+            LoginViewModel model)
+        {
+            var email = model.Email;
+
+            var korisnik = await _userManager.FindByEmailAsync(email);
+
+            if (korisnik == null)
+            {
+                ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+                return View("Login", model);
+            }
+
+            if (korisnik.StatusNaloga != StatusNaloga.Aktivan)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog nije aktivan.");
+                return View("Login", model);
+            }
+
+            var normalizovanoIme = _userManager.NormalizeName(email);
+
+            var result = normalizovanoIme != null &&
+                string.Equals(
+                    korisnik.NormalizedUserName,
+                    normalizovanoIme,
+                    StringComparison.Ordinal)
+                ? await _signInManager.PasswordSignInAsync(
+                    korisnik,
+                    model.Lozinka,
+                    model.ZapamtiMe,
+                    lockoutOnFailure: false)
+                : await _signInManager.PasswordSignInAsync(
+                    email,
+                    model.Lozinka,
+                    model.ZapamtiMe,
+                    lockoutOnFailure: false);
+
+            if (result.Succeeded)
+            {
+                return RedirectByRole(korisnik);
+            }
+
+            if (result.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
+                return View("Login", model);
+            }
+
+            if (result.IsNotAllowed)
+            {
+                ModelState.AddModelError(string.Empty, "Prijava trenutno nije dozvoljena za ovaj nalog.");
+                return View("Login", model);
+            }
+
+            if (result.RequiresTwoFactor)
+            {
+                ModelState.AddModelError(string.Empty, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
+                return View("Login", model);
+            }
+
+            ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+            return View("Login", model);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
