@@ -164,4 +164,46 @@ namespace PametniParkingSistem.Tests.MSTest
         protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
             Controller.Create(rezervacijaId, recenzija);
     }
+
+    [TestClass]
+    public class WhiteBox_Create1Tests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.Create1(rezervacijaId, recenzija);
+    }
+
+    [TestClass]
+    public class WhiteBox_Create2Tests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.Create2(rezervacijaId, recenzija);
+    }
+
+    [TestClass]
+    public class WhiteBox_Create3Tests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.Create3(rezervacijaId, recenzija);
+    }
+
+    [TestClass]
+    public class WhiteBox_CreateRefaktorisan1Tests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.CreateRefaktorisan1(rezervacijaId, recenzija);
+    }
+
+    [TestClass]
+    public class WhiteBox_CreateRefaktorisan2Tests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.CreateRefaktorisan2(rezervacijaId, recenzija);
+    }
+
+    [TestClass]
+    public class WhiteBox_CreateRefaktorisanTests : WhiteBoxCreateTestovi
+    {
+        protected override Task<IActionResult> Pozovi(int rezervacijaId, Recenzija recenzija) =>
+            Controller.CreateRefaktorisan(rezervacijaId, recenzija);
+    }
 }

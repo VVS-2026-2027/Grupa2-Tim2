@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../PametniParkingSistem.Benchmarks/PametniParkingSistem.Benchmarks.csproj" Id="0ebe90c1-fb80-40eb-a5e0-d2ef475e819f" />
   <Project Path="../PametniParkingSistem.Tests.MSTest/PametniParkingSistem.Tests.MSTest.csproj" />
   <Project Path="PametniParkingSistem.csproj" />
 </Solution>
