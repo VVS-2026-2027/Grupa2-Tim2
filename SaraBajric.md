@@ -96,3 +96,28 @@ Naredbe koje prethode uslovu spojene su u čvor tog uslova.
 
 Ručni račun se slaže s alatom Code Metrics. MI 49 je u zelenoj zoni (20 i više). Za potpunu pokrivenost baznih putanja treba 7 testova. Slabosti za održavanje: ponovljen poziv `RedirectToAction` (3 puta), tekstovi upisani direktno u kod i više odgovornosti u jednoj metodi (autorizacija, validacija, snimanje).
 
+## 2. White box testiranje
+
+Testovi: `WhiteBox_CreateRecenzijaTests.cs`. Sedam testova, po jedan za svaku baznu putanju. Napisani su u apstraktnoj klasi, da se kasnije mogu pokrenuti i nad novim verzijama metode.
+
+| Pristup | Primjena |
+|---|---|
+| Naredbe | Da, P1-P7 izvršavaju sve naredbe |
+| Grane/odluke | Da, D1-D6 su i true i false |
+| Uslovi | Nema `&&` ni `||`, pa se svodi na pokrivenost odluka |
+| Višestruki uslovi | Nije primjenjivo, nema složenih uslova |
+| Bazne putanje | Da, 7 testova za V(G) = 7 |
+| Petlje | Nije primjenjivo, metoda nema petlju |
+| Tok podataka | Da, vidjeti tabelu ispod |
+
+| Varijabla | Definicija | Upotreba | Test |
+|---|---|---|---|
+| korisnik | GetUserAsync | D1, D3, KorisnikId | P1, P3, P7 |
+| rezervacija | GetByIdAsync | D2, D3, D4 | P2-P4, P7 |
+| rezervacijaId | parametar | dohvat, D5, ViewBag, RezervacijaId, redirect | P2, P4-P7 |
+| recenzija | parametar | View, dodjele, AddAsync | P6, P7 |
+
+![Rezultati testova](docs/projekat-2/sara/02-whitebox-testovi.png)
+
+![Pokrivenost](docs/projekat-2/sara/03-whitebox-coverage.png)
+
