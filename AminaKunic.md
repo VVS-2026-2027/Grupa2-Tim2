@@ -28,6 +28,7 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 9 (≥ 7), pa metod
 * **Screenshot IDE Code Metrics alata:**
   ![Code Metricks](dodatak_izvjestaju/AminaKunic/02-CodeMetricks.png)
 * **Raspisane putanje u kontrolom grafu:** 
+
 | Putanja | Čvorovi |
 | :---: | :--- |
 | P1 | 1-3-18 |
@@ -51,27 +52,38 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 9 (≥ 7), pa metod
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
-| Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
-| :--- | :---: | :--- | :---: |
-| **Statement coverage** | `[Da/Ne]` | `[npr. /]` |  
-| **Branch (Decision) coverage** | `[Da/Ne]` | `[npr. /]` |  |
-| **Condition coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **MCDC coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Loop coverage** | `[Da/Ne]` | `[npr. Nema petlji]` | |
-| **Data flow coverage** | `[Da/Ne]` | `[npr. Nema složenih uslova ili primijenjeno]` | |
-| **Path coverage** | `[Da/Ne]` | `[npr. Beskonačan broj puteva zbog petlje]` |  |
+| Tehnika testiranja | Primjenjiva? | Obrazloženje | Naziv unit test metoda (prefiks Moje_) |
+| :--- | :---: | :--- | :--- |
+| **Statement coverage** | Da | / | Administrator, KorisnikNePostoji, BezFiltera, Otkazane, Zavrsene, AktivneStatusAktivna |
+| **Branch (Decision) coverage** | Da | / | prethodni + AktivneStatusOtkazana |
+| **Condition coverage** | Da | Uslovi A\|\|B i C\|\|D\|\|E | Administrator, Operater, AktivneStatus* |
+| **MCDC coverage** | Da | Svaki uslov samostalno mijenja ishod | A\|\|B: Administrator, Operater, BezFiltera; C\|\|D\|\|E: AktivneStatus* |
+| **Multiple condition** | Djelimično | status ima jednu vrijednost, pa C, D, E ne mogu biti istovremeno tačni; zbog kratkog spoja B se ne evaluira kad je A tačan | isti kao MCDC |
+| **Loop coverage** | Djelimično | Nema eksplicitne petlje; testirana je LINQ iteracija s 0, 1 i 5 elemenata | PraznaLista, AktivneStatus*, BezFiltera |
+| **Data flow coverage** | Da | def-use za status, korisnik, rezervacije | NepoznatStatus, KorisnikNePostoji, BezFiltera |
+| **Path coverage** | Da, za 0 ili 1 element | S više elemenata broj putanja kroz lambdu raste s veličinom kolekcije | P1–P9 (tabela 2.2) |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
-| ID testa | Naziv unit test metode u kodu | Ulazni parametri | Očekivani izlaz / ponašanje | Koju granu / putanju pokriva (čvorovi sa CFG-a) |
+| ID | Naziv unit test metode | Ulaz | Očekivano | Putanja |
 | :--- | :--- | :--- | :--- | :--- |
-| **TC-01** | `NazivTesta_1` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 4 -> 8]` |
-| **TC-02** | `NazivTesta_2` | `[ulaz]` | `[izlaz]` | `[npr. 1 -> 2 -> 3 -> 5 -> 8]` |
-| **TC-03** | `[...]` | `[...]` | `[...]` | `[...]` |
+| TC-01 | Moje_Administrator_PreusmjeravaNaIndex | uloga Administrator | Redirect Index | P1 |
+| TC-02 | Moje_Operater_PreusmjeravaNaIndex | uloga Operater | Redirect Index | P2 |
+| TC-03 | Moje_KorisnikNePostoji_VracaUnauthorized | korisnik null | Unauthorized | P3 |
+| TC-04 | Moje_BezFiltera_VracaSveSortiranoOdNajnovije | null | 5,4,3,2,1 | P4 |
+| TC-05 | Moje_Otkazane_VracaSamoOtkazane | Otkazane | 5 | P5 |
+| TC-06 | Moje_Zavrsene_VracaSamoZavrsene | Zavrsene | 4 | P6 |
+| TC-07 | Moje_AktivneStatusAktivna_UkljucujeRezervaciju | Aktivne, Aktivna | 1 | P7 |
+| TC-08 | Moje_AktivneStatusProduzena_UkljucujeRezervaciju | Aktivne, Produzena | 1 | P8 |
+| TC-09 | Moje_AktivneStatusKreirana_UkljucujeRezervaciju | Aktivne, Kreirana | 1 | P9 |
+| TC-10 | Moje_AktivneStatusOtkazana_NeUkljucujeRezervaciju | Aktivne, Otkazana | prazno | P9 (E = false) |
+| TC-11 | Moje_PraznaLista_VracaPraznuListu | Aktivne, [] | prazno | 8-12-17 (0 iteracija) |
+| TC-12 | Moje_NepoznatStatus_NeFiltriraICuvaStatus | Nepoznat | sve, ViewBag postavljen | P4 |
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
-  `(slika)`
+  ![Testovi](dodatak_izvjestaju/AminaKunic/03-testovi.png)
+  ![Code coverage](dodatak_izvjestaju/AminaKunic/04-CodeCoverage.png)
 
 ---
 
