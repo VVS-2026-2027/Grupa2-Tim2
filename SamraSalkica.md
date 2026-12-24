@@ -25,44 +25,10 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 10 (≥ 7), pa meto
 | **Dubina nasljeđivanja / Coupling** | - | Coupling 21 | Dubina nasljeđivanja se ne računa za metodu |
 
 ### 1.2. Kontrolni graf i IDE Code Metrics
-* **Rukom nacrtan kontrolni graf (CFG):**
-  ![CFG](dodatak_izvjestaju/SamraSalkica/00-cfg.jpg)
+* **Kontrolni graf (CFG):**
+  ![Kontrolni graf](dodatak_izvjestaju/SamraSalkica/00-cfg.png)
 
   V(G) = E − N + 2 = 28 − 20 + 2 = 10, a preko odluka: 9 + 1 = 10
-
-* **Isti graf u digitalnom obliku:**
-
-```mermaid
-flowchart TD
-    N1["1: GetByIdAsync(id)"] --> N2{"2: rezervacija == null"}
-    N2 -->|T| N3["3: return NotFound()"]
-    N2 -->|F| N4{"4: nije Administrator"}
-    N3 --> N20(["20: Kraj"])
-    N4 -->|T| N5{"5: nije Operater"}
-    N4 -->|F| N10["10: Otkaži, sačuvaj, dohvati plaćanje"]
-    N5 -->|T| N6["6: GetUserAsync(User)"]
-    N5 -->|F| N10
-    N6 --> N7{"7: korisnik == null"}
-    N7 -->|T| N9["9: return Forbid()"]
-    N7 -->|F| N8{"8: KorisnikId != korisnik.Id"}
-    N8 -->|T| N9
-    N8 -->|F| N10
-    N9 --> N20
-    N10 --> N11{"11: placanje != null"}
-    N11 -->|T| N12["12: Refundiraj i sačuvaj plaćanje"]
-    N11 -->|F| N13["13: TempData poruka"]
-    N12 --> N13
-    N13 --> N14{"14: email nije prazan"}
-    N14 -->|T| N15["15: SendEmailAsync"]
-    N14 -->|F| N16{"16: je Administrator"}
-    N15 --> N16
-    N16 -->|T| N18["18: return Index"]
-    N16 -->|F| N17{"17: je Operater"}
-    N17 -->|T| N18
-    N17 -->|F| N19["19: return Moje"]
-    N18 --> N20
-    N19 --> N20
-```
 
 * **Screenshot IDE Code Metrics alata:**
   ![Code Metrics](dodatak_izvjestaju/SamraSalkica/01-metrike-original.png)
@@ -80,7 +46,7 @@ flowchart TD
 | P8 | 1-2-4-5-10-11-13-14-16-17-18-20 |
 
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** [DISKUSIJA 1]
+ **Kratka analiza (maksimalno 3 rečenice):** CC od 10 je na gornjoj granici preporučene vrijednosti, a MI od 50 je u zelenoj zoni Visual Studija, pa je metoda još održiva, ali na granici. Metoda sama radi previše stvari: provjerava prava, otkazuje rezervaciju, refundira plaćanje, šalje email i bira stranicu za preusmjeravanje. Uloga se provjerava dvaput, što povećava složenost, a coupling od 21 pokazuje da metoda zavisi od mnogo drugih tipova.
 
 ---
 
@@ -113,7 +79,7 @@ flowchart TD
 | **TC-07** | `DeleteConfirmed_Administrator_VracaIndex` | uloga Administrator | Rezervacija snimljena jednom, redirect na `Index` | P7 |
 | **TC-08** | `DeleteConfirmed_Operater_VracaIndex` | uloga Operater | Rezervacija snimljena jednom, redirect na `Index` | P8 |
 
-**Zašto 8 testova, a V(G) = 10:** [DISKUSIJA 2]
+**Zašto 8 testova, a V(G) = 10:** uloga korisnika se provjerava na dva mjesta, u čvorovima 4-5 i 16-17, a između njih se ne mijenja. Ko na početku nije ni administrator ni operater, ne može to biti ni na kraju, i obrnuto, pa neke putanje iz grafa nisu izvodive. Zato je nezavisnih izvodivih putanja 8, a testovi ipak pokrivaju oba ishoda svih 9 odluka.
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
  **Screenshot Test Runner-a i Code Coverage alata:**
@@ -145,7 +111,7 @@ flowchart TD
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `7762bb1` (benchmark: `afbac98`)
- **Kratka analiza (maksimalno 4 rečenice):** [DISKUSIJA 3]
+ **Kratka analiza (maksimalno 4 rečenice):** Tuning nije dao ubrzanje: original traje 42,12 µs, a verzija 3 traje 42,61 µs, pa su razlike male i vjerovatno su posljedica šuma u mjerenju. Prve dvije verzije troše 80 B manje jer se uloga provjerava jednom, dok `string.Concat` troši 168 B više od originala jer se za datume i iznos prave dodatni stringovi. CC je pao sa 10 na 9, a MI je ostao skoro isti (50 do 51). Najkorisnija je prva izmjena, jer uz nešto manje memorije uklanja i ponovljeni uslov.
 
 ---
 
@@ -179,4 +145,4 @@ flowchart TD
   ![Svi testovi](dodatak_izvjestaju/SamraSalkica/07-svi-testovi.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** [DISKUSIJA 4]
+ **Kratka analiza (maksimalno 3 rečenice):** CC glavne metode je pao sa 9 na 4, a MI je porastao sa 50 na 61, jer metoda sada samo poziva manje metode s jasnim imenima. Složenost nije nestala, nego je raspoređena na metode čiji je CC najviše 3, pa se lakše čitaju i testiraju. Regresijski testovi potvrđuju da je ponašanje ostalo isto kao u originalu.
