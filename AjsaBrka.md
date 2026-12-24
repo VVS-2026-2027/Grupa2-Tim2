@@ -86,7 +86,7 @@ Dobijeni su sljedeći rezultati:
 | Lines of Source Code | 54 |
 | Lines of Executable Code | 22 |
 
-![Metrike originalne metode](docs/projekat-2/ajsa/01-metrike-original.png)
+![Metrike originalne metode](dodatak_izvjestaju/AjsaBrka/01-metrike-original.png)
 
 ### 1.2. Kontrolni graf
 
@@ -94,7 +94,7 @@ Kontrolni graf predstavlja moguće tokove izvršavanja metode Login. Čvorovi pr
 
 Graf je izrađen pomoću alata draw.io. Naredbe koje se izvršavaju uzastopno, bez dodatnog grananja, grupisane su u zajedničke čvorove. Pozivi drugih metoda posmatrani su kao pojedinačne operacije, bez analiziranja njihove unutrašnje implementacije.
 
-![Kontrolni graf metode Login](docs/projekat-2/ajsa/Login_KontrolniGraf.png)
+![Kontrolni graf metode Login](dodatak_izvjestaju/AjsaBrka/Login_KontrolniGraf.png)
 
 ### 1.3. Izračunavanje ciklomatske kompleksnosti
 
@@ -293,7 +293,7 @@ Dobijeni su sljedeći rezultati:
 | Preskočeni testovi | 0 |
 | Procenat uspješnosti | 100% |
 
-![Rezultati izvršavanja white box testova](docs/projekat-2/ajsa/02-whitebox-testovi.png)
+![Rezultati izvršavanja white box testova](dodatak_izvjestaju/AjsaBrka/02-whitebox-testovi.png)
 
 ### 2.7. Mjerenje pokrivenosti koda
 
@@ -308,13 +308,13 @@ Inicijalnim mjerenjem pomoću Fine Code Coverage alata utvrđena je potpuna pokr
 | Pokrivene grane | 122/122 |
 | Branch Coverage | 100% |
 
-![Pokrivenost klase AccountController](docs/projekat-2/ajsa/03-whitebox-coverage.png)
+![Pokrivenost klase AccountController](dodatak_izvjestaju/AjsaBrka/03-whitebox-coverage.png)
 
 Vizuelnim pregledom izvornog koda potvrđena je pokrivenost izvršivih linija originalne metode.
 
-![Pokrivenost prvog dijela metode](docs/projekat-2/ajsa/04-whitebox-kod-1.png)
+![Pokrivenost prvog dijela metode](dodatak_izvjestaju/AjsaBrka/04-whitebox-kod-1.png)
 
-![Pokrivenost drugog dijela metode](docs/projekat-2/ajsa/04-whitebox-kod-2.png)
+![Pokrivenost drugog dijela metode](dodatak_izvjestaju/AjsaBrka/04-whitebox-kod-2.png)
 
 Radi preciznog utvrđivanja doprinosa novih white box testova izvršeno je zasebno mjerenje pokrivenosti pomoću sljedeće komande:
 
@@ -335,7 +335,7 @@ Rezultati izolovanog mjerenja:
 | Pokrivene bazne putanje | 8/8 |
 | Uspješni testni slučajevi | 12/12 |
 
-![Izolovano mjerenje pokrivenosti metode Login](docs/projekat-2/ajsa/05-whitebox-izolovana-pokrivenost.png)
+![Izolovano mjerenje pokrivenosti metode Login](dodatak_izvjestaju/AjsaBrka/05-whitebox-izolovana-pokrivenost.png)
 
 ### 2.8. Diskusija i zaključak
 
@@ -451,7 +451,7 @@ Rezultati potvrđuju da optimizovane implementacije
 zadovoljavaju očekivano ponašanje u obuhvaćenim
 testnim scenarijima.
 
-![Rezultati regresijskog testiranja](docs/projekat-2/ajsa/06-codetuning-regresijski-testovi.png)
+![Rezultati regresijskog testiranja](dodatak_izvjestaju/AjsaBrka/06-codetuning-regresijski-testovi.png)
 
 ### 4. Mjerenje performansi
 
@@ -564,7 +564,7 @@ Rezultati pokazuju da smanjenje vremena izvršavanja
 ne mora istovremeno podrazumijevati smanjenje
 potrošnje memorije.
 
-![BenchmarkDotNet rezultati](docs/projekat-2/ajsa/07-codetuning-benchmark-rezultati.png)
+![BenchmarkDotNet rezultati](dodatak_izvjestaju/AjsaBrka/07-codetuning-benchmark-rezultati.png)
 
 ### 5. Analiza metrika kvaliteta koda
 
@@ -624,7 +624,7 @@ Zbog toga se smanjenje kompleksnosti ulazne metode
 ne može interpretirati kao smanjenje ukupne
 kompleksnosti kompletne implementacije.
 
-![Code Metrics rezultati](docs/projekat-2/ajsa/08-codetuning-code-metrics.png)
+![Code Metrics rezultati](dodatak_izvjestaju/AjsaBrka/08-codetuning-code-metrics.png)
 
 ### 6. Ograničenja mjerenja
 
@@ -683,9 +683,9 @@ sa stvarnim Identity servisima i bazom podataka.
 
 ### 8. Prateći artefakti
 
-- [BenchmarkDotNet Markdown izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report-github.md)
-- [BenchmarkDotNet CSV izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.csv)
-- [BenchmarkDotNet HTML izvještaj](docs/projekat-2/ajsa/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.html)
+- [BenchmarkDotNet Markdown izvještaj](dodatak_izvjestaju/AjsaBrka/PametniParkingSistem.Benchmarks.LoginBenchmarks-report-github.md)
+- [BenchmarkDotNet CSV izvještaj](dodatak_izvjestaju/AjsaBrka/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.csv)
+- [BenchmarkDotNet HTML izvještaj](dodatak_izvjestaju/AjsaBrka/PametniParkingSistem.Benchmarks.LoginBenchmarks-report.html)
 - [Regresijski testovi](PametniParkingSistem.Tests.MSTest/CodeTuning_LoginTests.cs)
 - [Benchmark implementacija](PametniParkingSistem.Benchmarks/LoginBenchmarks.cs)
 - [AccountController](PametniParkingSistem/Controllers/AccountController.cs)
