@@ -441,6 +441,179 @@ namespace PametniParkingSistem.Controllers
             return RedirectToAction(nameof(Moje));
         }
 
+        // Code tuning 1: uloga se provjerava jednom i čuva u varijablu
+        [NonAction]
+        public async Task<IActionResult> DeleteConfirmed1(int id)
+        {
+            var rezervacija = await _service.GetByIdAsync(id);
+            if (rezervacija == null) return NotFound();
+
+            bool jeOsoblje = User.IsInRole("Administrator") || User.IsInRole("Operater");
+
+            if (!jeOsoblje)
+            {
+                var korisnik = await _userManager.GetUserAsync(User);
+
+                if (korisnik == null || rezervacija.KorisnikId != korisnik.Id)
+                    return Forbid();
+            }
+
+            rezervacija.StatusRezervacije = StatusRezervacije.Otkazana;
+
+            await _service.UpdateAsync(rezervacija);
+
+            var placanje = await _placanjeService.GetUspjesnoPlacanjeZaRezervacijuAsync(rezervacija.Id);
+
+            if (placanje != null)
+            {
+                placanje.StatusPlacanja = StatusPlacanja.Refundirano;
+                await _placanjeService.UpdateAsync(placanje);
+            }
+
+            TempData["Success"] = "Rezervacija je otkazana, a plaćanje je refundirano.";
+
+            if (!string.IsNullOrWhiteSpace(rezervacija.EmailZaObavijest))
+            {
+                await _emailSender.SendEmailAsync(
+                    rezervacija.EmailZaObavijest,
+                    "Rezervacija otkazana - Pametni Parking Sistem",
+                    KreirajEmailTemplate(
+                        "Otkazivanje rezervacije",
+                        "Vaša rezervacija je otkazana",
+                        $@"
+                        <p><b>Početak:</b> {rezervacija.VrijemePocetka:dd.MM.yyyy HH:mm}</p>
+                        <p><b>Kraj:</b> {rezervacija.VrijemeKraja:dd.MM.yyyy HH:mm}</p>
+                        <p><b>Registracijske tablice:</b> {rezervacija.RegistracijskeTablice}</p>
+                        <p><b>Iznos:</b> {rezervacija.UkupnaCijena:0.00} KM</p>
+                        <p><b>Status plaćanja:</b> Refundirano</p>",
+                        "Novac je evidentiran kao refundiran u sistemu."
+                    )
+                );
+            }
+
+            if (jeOsoblje)
+                return RedirectToAction(nameof(Index));
+
+            return RedirectToAction(nameof(Moje));
+        }
+
+        // Code tuning 2: verzija 1 + EmailZaObavijest se čita jednom u lokalnu varijablu
+        [NonAction]
+        public async Task<IActionResult> DeleteConfirmed2(int id)
+        {
+            var rezervacija = await _service.GetByIdAsync(id);
+            if (rezervacija == null) return NotFound();
+
+            bool jeOsoblje = User.IsInRole("Administrator") || User.IsInRole("Operater");
+
+            if (!jeOsoblje)
+            {
+                var korisnik = await _userManager.GetUserAsync(User);
+
+                if (korisnik == null || rezervacija.KorisnikId != korisnik.Id)
+                    return Forbid();
+            }
+
+            rezervacija.StatusRezervacije = StatusRezervacije.Otkazana;
+
+            await _service.UpdateAsync(rezervacija);
+
+            var placanje = await _placanjeService.GetUspjesnoPlacanjeZaRezervacijuAsync(rezervacija.Id);
+
+            if (placanje != null)
+            {
+                placanje.StatusPlacanja = StatusPlacanja.Refundirano;
+                await _placanjeService.UpdateAsync(placanje);
+            }
+
+            TempData["Success"] = "Rezervacija je otkazana, a plaćanje je refundirano.";
+
+            var email = rezervacija.EmailZaObavijest;
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                await _emailSender.SendEmailAsync(
+                    email,
+                    "Rezervacija otkazana - Pametni Parking Sistem",
+                    KreirajEmailTemplate(
+                        "Otkazivanje rezervacije",
+                        "Vaša rezervacija je otkazana",
+                        $@"
+                        <p><b>Početak:</b> {rezervacija.VrijemePocetka:dd.MM.yyyy HH:mm}</p>
+                        <p><b>Kraj:</b> {rezervacija.VrijemeKraja:dd.MM.yyyy HH:mm}</p>
+                        <p><b>Registracijske tablice:</b> {rezervacija.RegistracijskeTablice}</p>
+                        <p><b>Iznos:</b> {rezervacija.UkupnaCijena:0.00} KM</p>
+                        <p><b>Status plaćanja:</b> Refundirano</p>",
+                        "Novac je evidentiran kao refundiran u sistemu."
+                    )
+                );
+            }
+
+            if (jeOsoblje)
+                return RedirectToAction(nameof(Index));
+
+            return RedirectToAction(nameof(Moje));
+        }
+
+        // Code tuning 3: verzija 2 + tekst emaila se sastavlja sa string.Concat
+        [NonAction]
+        public async Task<IActionResult> DeleteConfirmed3(int id)
+        {
+            var rezervacija = await _service.GetByIdAsync(id);
+            if (rezervacija == null) return NotFound();
+
+            bool jeOsoblje = User.IsInRole("Administrator") || User.IsInRole("Operater");
+
+            if (!jeOsoblje)
+            {
+                var korisnik = await _userManager.GetUserAsync(User);
+
+                if (korisnik == null || rezervacija.KorisnikId != korisnik.Id)
+                    return Forbid();
+            }
+
+            rezervacija.StatusRezervacije = StatusRezervacije.Otkazana;
+
+            await _service.UpdateAsync(rezervacija);
+
+            var placanje = await _placanjeService.GetUspjesnoPlacanjeZaRezervacijuAsync(rezervacija.Id);
+
+            if (placanje != null)
+            {
+                placanje.StatusPlacanja = StatusPlacanja.Refundirano;
+                await _placanjeService.UpdateAsync(placanje);
+            }
+
+            TempData["Success"] = "Rezervacija je otkazana, a plaćanje je refundirano.";
+
+            var email = rezervacija.EmailZaObavijest;
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                await _emailSender.SendEmailAsync(
+                    email,
+                    "Rezervacija otkazana - Pametni Parking Sistem",
+                    KreirajEmailTemplate(
+                        "Otkazivanje rezervacije",
+                        "Vaša rezervacija je otkazana",
+                        string.Concat(@"
+                        <p><b>Početak:</b> ", rezervacija.VrijemePocetka.ToString("dd.MM.yyyy HH:mm"), @"</p>
+                        <p><b>Kraj:</b> ", rezervacija.VrijemeKraja.ToString("dd.MM.yyyy HH:mm"), @"</p>
+                        <p><b>Registracijske tablice:</b> ", rezervacija.RegistracijskeTablice, @"</p>
+                        <p><b>Iznos:</b> ", rezervacija.UkupnaCijena.ToString("0.00"), @" KM</p>
+                        <p><b>Status plaćanja:</b> Refundirano</p>"),
+                        "Novac je evidentiran kao refundiran u sistemu."
+                    )
+                );
+            }
+
+            if (jeOsoblje)
+                return RedirectToAction(nameof(Index));
+
+            return RedirectToAction(nameof(Moje));
+        }
+
+
         private async Task<bool> RezervacijaExists(int id)
         {
             return await _service.GetByIdAsync(id) != null;
