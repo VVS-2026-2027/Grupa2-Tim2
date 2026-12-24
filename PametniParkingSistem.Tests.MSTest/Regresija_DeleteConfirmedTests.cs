@@ -5,7 +5,7 @@ using System.Security.Claims;
 
 namespace PametniParkingSistem.Tests.MSTest
 {
-    // Regresijski testovi: svaka tuning verzija mora raditi isto kao original
+    // Regresijski testovi: svaka tuning verzija i refaktorisana metoda moraju raditi isto kao original
     [TestClass]
     public class Regresija_DeleteConfirmedTests
     {
@@ -18,17 +18,18 @@ namespace PametniParkingSistem.Tests.MSTest
         [DataRow("email")]
         [DataRow("administrator")]
         [DataRow("operater")]
-        public async Task TuningVerzije_RadeIstoKaoOriginal(string slucaj)
+        public async Task SveVerzije_RadeIstoKaoOriginal(string slucaj)
         {
             var original = await Pokreni(slucaj, 0);
 
-            for (int verzija = 1; verzija <= 3; verzija++)
+            for (int verzija = 1; verzija <= 4; verzija++)
             {
                 var rezultat = await Pokreni(slucaj, verzija);
-                Assert.AreEqual(original, rezultat, $"DeleteConfirmed{verzija} se razlikuje za: {slucaj}");
+                Assert.AreEqual(original, rezultat, $"Verzija {verzija} se razlikuje za: {slucaj}");
             }
         }
 
+        // Verzija 0 je original, 1-3 su tuning, a 4 je refaktorisana metoda
         // Pokrene jednu verziju u novom okruženju i zapiše sve što je uradila u jedan tekst
         private static async Task<string> Pokreni(string slucaj, int verzija)
         {
@@ -61,6 +62,7 @@ namespace PametniParkingSistem.Tests.MSTest
                 1 => await ok.Kontroler.DeleteConfirmed1(id),
                 2 => await ok.Kontroler.DeleteConfirmed2(id),
                 3 => await ok.Kontroler.DeleteConfirmed3(id),
+                4 => await ok.Kontroler.DeleteConfirmedRefaktorisan(id),
                 _ => await ok.Kontroler.DeleteConfirmed(id)
             };
 
