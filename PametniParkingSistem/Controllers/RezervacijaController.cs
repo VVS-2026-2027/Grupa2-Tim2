@@ -195,6 +195,41 @@ namespace PametniParkingSistem.Controllers
             return View(rezultat);
         }
 
+        // Tuning 3: switch izraz
+        [NonAction]
+        public async Task<IActionResult> Moje3(string? status)
+        {
+            if (User.IsInRole("Administrator") || User.IsInRole("Operater"))
+                return RedirectToAction(nameof(Index));
+
+            await AzurirajIstekleRezervacijeAsync();
+
+            var korisnik = await _userManager.GetUserAsync(User);
+            if (korisnik == null) return Unauthorized();
+
+            var rezervacije = await _service.GetByKorisnikIdAsync(korisnik.Id);
+            IEnumerable<Rezervacija> filtrirane = rezervacije;
+
+            filtrirane = status switch
+            {
+                "Aktivne" => filtrirane.Where(r => r.StatusRezervacije is StatusRezervacije.Aktivna
+                    or StatusRezervacije.Produzena
+                    or StatusRezervacije.Kreirana),
+                "Zavrsene" => filtrirane.Where(r => r.StatusRezervacije == StatusRezervacije.Zavrsena),
+                "Otkazane" => filtrirane.Where(r => r.StatusRezervacije == StatusRezervacije.Otkazana),
+                _ => filtrirane
+            };
+
+            var rezultat = filtrirane
+                .OrderByDescending(r => r.DatumKreiranja)
+                .ToList();
+
+            ViewBag.Status = status;
+            ViewBag.Naslov = "Moje rezervacije";
+
+            return View(rezultat);
+        }
+
         public async Task<IActionResult> Historija(string? status)
         {
             if (User.IsInRole("Administrator") || User.IsInRole("Operater"))
