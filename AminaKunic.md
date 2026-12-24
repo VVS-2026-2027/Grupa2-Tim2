@@ -89,21 +89,21 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 9 (≥ 7), pa metod
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** `[npr. BenchmarkDotNet / Stopwatch (navesti broj iteracija)]`
+ **Alat korišten za mjerenje:** BenchmarkDotNet (15 iteracija po 4096 poziva)
 
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline (prije tuninga)** | `[hash]` | Početno stanje metode | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **1. [Naziv tehnike 1]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **2. [Naziv tehnike 2]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
-| **3. [Naziv tehnike 3]** | `[hash]` | `[šta je urađeno]` | `[vrijeme]` | `[memorija]` | `[broj]` | `[broj]` |
+| **0. Baseline (prije tuninga)** | `bcd41f9` | Početno stanje metode | `27.28 µs` | `21.67 KB` | `9` | `51` |
+| **1. Uklanjanje međukoraka ToList()** | `3b6e4f8` | Filtrirana kolekcija se materijalizuje samo jednom, nakon sortiranja. | `26.21 µs` | `17.84 KB` | `9` | `50` |
+| **2. Pattern matching** | `abc40f7` | 	Svojstvo StatusRezervacije čita se jednom umjesto do tri puta. | `26.65 µs` | `17.84 KB` | `7` | `51` |
+| **3. Switch izraz** | `4afc6e0` | 	Lanac if/else if zamijenjen je switch izrazom. | `26.60 µs` | `17.85 KB` | `4` | `54` |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
- **Git commit hash sa implementiranim promjenama:** `[unijeti hash]`
- **Kratka analiza (maksimalno 4 rečenice):** `[Prokomentarisati utjecaj tuninga na brzinu/memoriju i objasniti zašto je došlo do promjene McCabe metrike i Indeksa održavanja.]`
+ **Git commit hash sa implementiranim promjenama:** `4afc6e0`
+ **Kratka analiza (maksimalno 4 rečenice):** Tuning 1 smanjio je alociranu memoriju s 21.67 KB na 17.84 KB (oko 18%) jer se filtrirani podaci više ne kopiraju u međulistu prije sortiranja. Razlike u vremenu (26.21 do 27.28 µs) reda su veličine greške mjerenja, pa se ne može tvrditi da je metoda značajno brža. McCabe je pao s 9 na 7 jer su dva operatora || zamijenjena jednim "or" obrascem, a zatim na 4 jer alat grane switch izraza ne broji kao zasebne if odluke, iako se ponašanje metode nije promijenilo. MI je porastao s 51 na 54 uglavnom zbog kraćeg i jednostavnijeg koda u verziji sa switch izrazom.
 
 ---
 
