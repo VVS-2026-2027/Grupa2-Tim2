@@ -48,7 +48,7 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 9 (≥ 7), pa metod
 
 ## 2. White-box testiranje
 
- **Git commit hash sa implementiranim testovima:** `[unijeti hash]`
+ **Git commit hash sa implementiranim testovima:** 9f535c3
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
