@@ -109,26 +109,26 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 9 (≥ 7), pa metod
 
 ## 4. Refaktoring
 
- **Finalni Git commit hash (nakon refaktoringa):** `[unijeti hash]`
+ **Finalni Git commit hash (nakon refaktoringa):** 26b3a81
 
 ### 4.1. Pregled refaktoring koraka po checklisti
 
 | Redni br. | Naziv refaktoring tehnike | Stavka iz checkliste (Predavanje 8-1) | Kratki opis promjene u kodu |
 | :---: | :--- | :--- | :--- |
-| **1.** | `[npr. Extract Method]` | `[npr. Stavka 4 - Preduga metoda]` | `[Izdvojen blok za validaciju u zasebnu metodu]` |
-| **2.** | `[npr. Replace Magic Number]` | `[npr. Stavka 12 - Magični brojevi]` | `[Uvedene konstante za koeficijente]` |
-| **3.** | `[...]` | `[...]` | `[...]` |
+| **1.** | `Replace Magic Number with Named Constant` | `Data Level: Replace a magic number with a named constant` | `Uvedene konstante za uloge, filtere i naslov` |
+| **2.** | `Move Boolean Expression into Function` | `Statement Level: Move a complex boolean expression into a well-named boolean function` | `Izdvojeni uslovi u JeOsoblje() i JeUToku()` |
+| **3.** | `Extract Routine` | `Routine Level: Extract a routine` | `Filtriranje i sortiranje izdvojeni u FiltrirajPoStatusu() i FiltrirajISortiraj()` |
 
 ### 4.2. Poređenje metrika (Poslije tuninga vs. Poslije refaktoringa)
 
 | Metrika (Code Metrics) | Poslije Code Tuninga (Faza 3) | Poslije Refaktoringa (Faza 4) | Promjena ($\Delta$) |
 | :--- | :---: | :---: | :---: |
-| **Ciklomatska kompleksnost ($V(G)$)** | `[broj]` | `[broj]` | `[npr. -4]` |
-| **Broj linija koda (LOC)** | `[broj]` | `[broj]` | `[npr. -12]` |
-| **Indeks održavanja (MI)** | `[broj]` | `[broj]` | `[npr. +15]` |
+| **Ciklomatska kompleksnost ($V(G)$)** | `4` | `3` | `-1` |
+| **Broj linija koda (LOC)** | `34` | `19` | `-15` |
+| **Indeks održavanja (MI)** | `54` | `62` | `+8` |
 
  **Screenshot finalnog stanja Code Metrics alata:**
-  `(slika)`
+   ![Metrike nakon refaktoringa](dodatak_izvjestaju/AminaKunic/08-refaktoringCodeMetricks.png)
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** `[Kako je refaktoring utjecao na čitljivost i metrike?]`
+ **Kratka analiza (maksimalno 3 rečenice):** Metoda je postala čitljivija jer sada opisuje samo tok izvršavanja, a detalji filtriranja i provjere uloga nalaze se u jasno imenovanim metodama. CC je pao s 4 na 3, LOC s 34 na 19, Class Coupling s 19 na 14, a MI porastao s 54 na 62. Logika nije nestala nego je raspoređena u manje cjeline, a sva 32 regresijska testa potvrđuju da je ponašanje ostalo isto.
