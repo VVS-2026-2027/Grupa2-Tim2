@@ -194,6 +194,7 @@ namespace PametniParkingSistem.Controllers
         }
         // Refaktoring 1 - Rename Variable
         // Refaktoring 2 - Extract Method
+        // Refaktoring 3 - Remove Duplicated Code
         [NonAction]
         public async Task<IActionResult> LoginRefactored(LoginViewModel model)
         {
@@ -230,29 +231,31 @@ namespace PametniParkingSistem.Controllers
 
             return ObradiNeuspjesnuPrijavu(rezultatPrijave, model);
         }
+        // Refaktoring 3 - Remove Duplicated Code
         private IActionResult ObradiNeuspjesnuPrijavu(
-    Microsoft.AspNetCore.Identity.SignInResult rezultatPrijave,
-    LoginViewModel model)
+            Microsoft.AspNetCore.Identity.SignInResult rezultatPrijave,
+            LoginViewModel model)
         {
+            string porukaGreske;
+
             if (rezultatPrijave.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
-                return View("Login", model);
+                porukaGreske = "Korisnički nalog je privremeno zaključan.";
             }
-
-            if (rezultatPrijave.IsNotAllowed)
+            else if (rezultatPrijave.IsNotAllowed)
             {
-                ModelState.AddModelError(string.Empty, "Prijava trenutno nije dozvoljena za ovaj nalog.");
-                return View("Login", model);
+                porukaGreske = "Prijava trenutno nije dozvoljena za ovaj nalog.";
             }
-
-            if (rezultatPrijave.RequiresTwoFactor)
+            else if (rezultatPrijave.RequiresTwoFactor)
             {
-                ModelState.AddModelError(string.Empty, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
-                return View("Login", model);
+                porukaGreske = "Za ovaj nalog je potrebna dodatna potvrda prijave.";
+            }
+            else
+            {
+                porukaGreske = "Neispravan email ili lozinka.";
             }
 
-            ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+            ModelState.AddModelError(string.Empty, porukaGreske);
             return View("Login", model);
         }
         // Code tuning 2 - Eliminating redundant operations
