@@ -83,8 +83,8 @@ Nije potrebno: ciklomatska kompleksnost originalne metode je 7 (≥ 7), pa metod
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** BenchmarkDotNet 0.15.8 s `[MemoryDiagnoser]`, 5 warmup i 15 mjerenih iteracija po 512 poziva, za 100, 1000 i 10000 stavki (`HomeIndexBenchmarks.cs`). U tabeli su vrijednosti za 10000 stavki, jer su mjerenja za 100 i 1000 stavki imala preveliko rasipanje; cijeli ispis je u [05-benchmark.txt](dodatak_izvjestaju/SarahMrakic/05-benchmark.txt).
-  ![Rezultati benchmarka](dodatak_izvjestaju/SarahMrakic/05-benchmark.png)
+ **Alat korišten za mjerenje:** BenchmarkDotNet 0.15.8 s `[MemoryDiagnoser]`, 5 warmup i 15 mjerenih iteracija po 512 poziva, za 100, 1000 i 10000 stavki (`HomeIndexBenchmarks.cs`). U tabeli su vrijednosti za 10000 stavki, jer su mjerenja za 100 i 1000 stavki imala preveliko rasipanje.
+   ![Rezultati benchmarka](dodatak_izvjestaju/SarahMrakic/05-benchmark.png)
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
