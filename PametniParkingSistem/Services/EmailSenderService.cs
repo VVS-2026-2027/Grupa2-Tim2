@@ -1,8 +1,8 @@
-﻿using Microsoft.Extensions.Options;
+﻿using System.Net;
+using System.Net.Mail;
+using Microsoft.Extensions.Options;
 using PametniParkingSistem.Services.Interfaces;
 using PametniParkingSistem.Settings;
-using System.Net;
-using System.Net.Mail;
 
 namespace PametniParkingSistem.Services
 {

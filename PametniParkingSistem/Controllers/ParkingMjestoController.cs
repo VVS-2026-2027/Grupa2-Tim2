@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using PametniParkingSistem.Enums;
 using PametniParkingSistem.Models;
 using PametniParkingSistem.Services.Interfaces;
+using System;
+using System.Threading.Tasks;
 
 namespace PametniParkingSistem.Controllers
 {

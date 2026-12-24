@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using PametniParkingSistem.Models;
 using PametniParkingSistem.Services.Interfaces;
-using System.Security.Claims;
 
 namespace PametniParkingSistem.Controllers
 {

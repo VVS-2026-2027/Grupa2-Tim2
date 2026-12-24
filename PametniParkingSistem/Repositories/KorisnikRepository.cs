@@ -1,8 +1,8 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
 using PametniParkingSistem.Data;
-using PametniParkingSistem.Enums;
 using PametniParkingSistem.Models;
+using PametniParkingSistem.Enums;
 
 namespace PametniParkingSistem.Repositories
 {

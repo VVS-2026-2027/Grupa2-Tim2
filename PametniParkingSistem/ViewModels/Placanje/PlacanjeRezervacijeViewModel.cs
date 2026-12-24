@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Collections.Generic;
 
 namespace PametniParkingSistem.ViewModels.Placanje
 {
@@ -6,7 +7,7 @@ namespace PametniParkingSistem.ViewModels.Placanje
     {
         public double Iznos { get; set; }
 
-
+        
         [Required(ErrorMessage = "Ime vlasnika kartice je obavezno.")]
         public string ImeVlasnikaKartice { get; set; } = string.Empty;
 

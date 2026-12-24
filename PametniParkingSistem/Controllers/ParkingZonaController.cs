@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PametniParkingSistem.Models;
 using PametniParkingSistem.Services.Interfaces;
+using System;
+using System.Threading.Tasks;
 
 namespace PametniParkingSistem.Controllers
 {
