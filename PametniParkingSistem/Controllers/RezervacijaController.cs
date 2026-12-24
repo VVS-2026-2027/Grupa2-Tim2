@@ -230,6 +230,55 @@ namespace PametniParkingSistem.Controllers
             return View(rezultat);
         }
 
+        // Refaktorisana verzija metode Moje
+        [NonAction]
+        public async Task<IActionResult> MojeRefaktorisan(string? status)
+        {
+            if (JeOsoblje())
+                return RedirectToAction(nameof(Index));
+
+            await AzurirajIstekleRezervacijeAsync();
+
+            var korisnik = await _userManager.GetUserAsync(User);
+            if (korisnik == null) return Unauthorized();
+
+            var rezervacije = await _service.GetByKorisnikIdAsync(korisnik.Id);
+
+            ViewBag.Status = status;
+            ViewBag.Naslov = NaslovMojihRezervacija;
+
+            return View(FiltrirajISortiraj(rezervacije, status));
+        }
+
+        private const string UlogaAdministrator = "Administrator";
+        private const string UlogaOperater = "Operater";
+        private const string FilterAktivne = "Aktivne";
+        private const string FilterZavrsene = "Zavrsene";
+        private const string FilterOtkazane = "Otkazane";
+        private const string NaslovMojihRezervacija = "Moje rezervacije";
+
+        private bool JeOsoblje() =>
+            User.IsInRole(UlogaAdministrator) || User.IsInRole(UlogaOperater);
+
+        private static List<Rezervacija> FiltrirajISortiraj(IEnumerable<Rezervacija> rezervacije, string? status) =>
+            FiltrirajPoStatusu(rezervacije, status)
+                .OrderByDescending(r => r.DatumKreiranja)
+                .ToList();
+
+        private static IEnumerable<Rezervacija> FiltrirajPoStatusu(IEnumerable<Rezervacija> rezervacije, string? status) =>
+            status switch
+            {
+                FilterAktivne => rezervacije.Where(JeUToku),
+                FilterZavrsene => rezervacije.Where(r => r.StatusRezervacije == StatusRezervacije.Zavrsena),
+                FilterOtkazane => rezervacije.Where(r => r.StatusRezervacije == StatusRezervacije.Otkazana),
+                _ => rezervacije
+            };
+
+        private static bool JeUToku(Rezervacija rezervacija) =>
+            rezervacija.StatusRezervacije is StatusRezervacije.Aktivna
+                or StatusRezervacije.Produzena
+                or StatusRezervacije.Kreirana;
+
         public async Task<IActionResult> Historija(string? status)
         {
             if (User.IsInRole("Administrator") || User.IsInRole("Operater"))
