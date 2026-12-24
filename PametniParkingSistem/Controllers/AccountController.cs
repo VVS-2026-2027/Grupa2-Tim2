@@ -192,7 +192,62 @@ namespace PametniParkingSistem.Controllers
             ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
             return View("Login", model);
         }
+        // Refaktoring 1 - Rename Variable
+        [NonAction]
+        public async Task<IActionResult> LoginRefactored(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View("Login", model);
 
+            var email = model.Email;
+
+            var korisnik = await _userManager.FindByEmailAsync(email);
+
+            if (korisnik == null)
+            {
+                ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+                return View("Login", model);
+            }
+
+            if (korisnik.StatusNaloga != StatusNaloga.Aktivan)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog nije aktivan.");
+                return View("Login", model);
+            }
+
+            var rezultatPrijave = await _signInManager.PasswordSignInAsync(
+                email,
+                model.Lozinka,
+                model.ZapamtiMe,
+                lockoutOnFailure: false
+            );
+
+            if (rezultatPrijave.Succeeded)
+            {
+                return RedirectByRole(korisnik);
+            }
+
+            if (rezultatPrijave.IsLockedOut)
+            {
+                ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
+                return View("Login", model);
+            }
+
+            if (rezultatPrijave.IsNotAllowed)
+            {
+                ModelState.AddModelError(string.Empty, "Prijava trenutno nije dozvoljena za ovaj nalog.");
+                return View("Login", model);
+            }
+
+            if (rezultatPrijave.RequiresTwoFactor)
+            {
+                ModelState.AddModelError(string.Empty, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
+                return View("Login", model);
+            }
+
+            ModelState.AddModelError(string.Empty, "Neispravan email ili lozinka.");
+            return View("Login", model);
+        }
         // Code tuning 2 - Eliminating redundant operations
         [NonAction]
         public async Task<IActionResult> Login2(LoginViewModel model)

@@ -53,6 +53,7 @@ public class CodeTuning_LoginTests
         1 => _controller.Login1(model),
         2 => _controller.Login2(model),
         3 => _controller.Login3(model),
+        4 => _controller.LoginRefactored(model),
         _ => throw new ArgumentOutOfRangeException(nameof(verzija))
     };
 
@@ -164,6 +165,8 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
+
     public async Task NevalidanModel(int verzija)
     {
         var model = Model();
@@ -178,6 +181,8 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
+
     public async Task KorisnikNePostoji(int verzija)
     {
         var model = Model();
@@ -192,6 +197,8 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
+
     public async Task NeaktivanNalog(int verzija)
     {
         var model = Model();
@@ -215,12 +222,15 @@ public class CodeTuning_LoginTests
     [DataRow(3, Uloga.Administrator, "Korisnik")]
     [DataRow(3, Uloga.Operater, "ParkingMjesto")]
     [DataRow(3, Uloga.RegistrovaniKorisnik, "Home")]
+    [DataRow(4, Uloga.Administrator, "Korisnik")]
+    [DataRow(4, Uloga.Operater, "ParkingMjesto")]
+    [DataRow(4, Uloga.RegistrovaniKorisnik, "Home")]
     public async Task UspjesnaPrijava(int verzija, Uloga uloga, string kontroler)
     {
         var model = Model();
         var korisnik = Postavi(model, uloga, SignInResult.Success);
         ProvjeriRedirect(await Pokreni(verzija, model), kontroler);
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
@@ -228,12 +238,13 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
     public async Task ZakljucanNalog(int verzija)
     {
         var model = Model();
         var korisnik = Postavi(model, Uloga.RegistrovaniKorisnik, SignInResult.LockedOut);
         ProvjeriGresku(await Pokreni(verzija, model), model, verzija, "Korisnički nalog je privremeno zaključan.");
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
@@ -241,12 +252,13 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
     public async Task PrijavaNijeDozvoljena(int verzija)
     {
         var model = Model();
         var korisnik = Postavi(model, Uloga.RegistrovaniKorisnik, SignInResult.NotAllowed);
         ProvjeriGresku(await Pokreni(verzija, model), model, verzija, "Prijava trenutno nije dozvoljena za ovaj nalog.");
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
@@ -254,12 +266,13 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
     public async Task DodatnaPotvrda(int verzija)
     {
         var model = Model();
         var korisnik = Postavi(model, Uloga.RegistrovaniKorisnik, SignInResult.TwoFactorRequired);
         ProvjeriGresku(await Pokreni(verzija, model), model, verzija, "Za ovaj nalog je potrebna dodatna potvrda prijave.");
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
@@ -267,12 +280,13 @@ public class CodeTuning_LoginTests
     [DataRow(1)]
     [DataRow(2)]
     [DataRow(3)]
+    [DataRow(4)]
     public async Task NeispravnaLozinka(int verzija)
     {
         var model = Model();
         var korisnik = Postavi(model, Uloga.RegistrovaniKorisnik, SignInResult.Failed);
         ProvjeriGresku(await Pokreni(verzija, model), model, verzija, "Neispravan email ili lozinka.");
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
@@ -284,12 +298,14 @@ public class CodeTuning_LoginTests
     [DataRow(2, false)]
     [DataRow(3, true)]
     [DataRow(3, false)]
+    [DataRow(4, true)]
+    [DataRow(4, false)]
     public async Task ProsljedjujeTacnePodatke(int verzija, bool zapamti)
     {
         var model = Model(zapamti);
         var korisnik = Postavi(model, Uloga.RegistrovaniKorisnik, SignInResult.Success);
         ProvjeriRedirect(await Pokreni(verzija, model), "Home");
-        ProvjeriPozive(model, korisnik, verzija >= 2);
+        ProvjeriPozive(model, korisnik, verzija == 2 || verzija == 3);
     }
 
     [DataTestMethod]
