@@ -193,6 +193,7 @@ namespace PametniParkingSistem.Controllers
             return View("Login", model);
         }
         // Refaktoring 1 - Rename Variable
+        // Refaktoring 2 - Extract Method
         [NonAction]
         public async Task<IActionResult> LoginRefactored(LoginViewModel model)
         {
@@ -227,6 +228,12 @@ namespace PametniParkingSistem.Controllers
                 return RedirectByRole(korisnik);
             }
 
+            return ObradiNeuspjesnuPrijavu(rezultatPrijave, model);
+        }
+        private IActionResult ObradiNeuspjesnuPrijavu(
+    Microsoft.AspNetCore.Identity.SignInResult rezultatPrijave,
+    LoginViewModel model)
+        {
             if (rezultatPrijave.IsLockedOut)
             {
                 ModelState.AddModelError(string.Empty, "Korisnički nalog je privremeno zaključan.");
