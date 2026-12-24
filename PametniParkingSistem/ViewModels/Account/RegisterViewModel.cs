@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PametniParkingSistem.Enums;
+﻿using PametniParkingSistem.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace PametniParkingSistem.ViewModels.Account
 {
